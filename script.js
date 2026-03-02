@@ -1,54 +1,160 @@
+// Local Storage: Save Data
+function saveToLocalStorage() {
+  const data = {
+    invoiceNumber: document.getElementById("invoice-number-input").value,
+    companyName: document.getElementById("company-name").value,
+    companyAddress: document.getElementById("company-address").value,
+    date: document.getElementById("date").value,
+    paymentTerms: document.getElementById("payment-terms").value,
+    dueDate: document.getElementById("due-date").value,
+    customerName: document.getElementById("customer-name").value,
+    customerAddress: document.getElementById("customer-address").value,
+    amountPaid: document.getElementById("amount-paid-input").value,
+    discount: document.getElementById("discount-input").value,
+    tax: document.getElementById("tax-input").value,
+    additionalInfo: document.getElementById("additional-infomation").value,
+    logo: document.getElementById("logo").src,
+    items: [],
+  };
+
+  const rows = document.querySelectorAll("#invoice-table tbody tr");
+  rows.forEach((row) => {
+    data.items.push({
+      description: row.querySelector(".description").value,
+      quantity: row.querySelector(".quantity").value,
+      unitPrice: row.querySelector(".unit-price").value,
+    });
+  });
+
+  localStorage.setItem("invoiceData", JSON.stringify(data));
+}
+
+// Local Storage: Load Data
+function loadFromLocalStorage() {
+  const savedData = localStorage.getItem("invoiceData");
+  if (savedData) {
+    const data = JSON.parse(savedData);
+
+    const setValue = (id, value) => {
+      const el = document.getElementById(id);
+      if (el && value !== undefined) {
+        el.value = value;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+
+    setValue("invoice-number-input", data.invoiceNumber);
+    setValue("company-name", data.companyName);
+    setValue("company-address", data.companyAddress);
+    setValue("date", data.date);
+    setValue("payment-terms", data.paymentTerms);
+    setValue("due-date", data.dueDate);
+    setValue("customer-name", data.customerName);
+    setValue("customer-address", data.customerAddress);
+    setValue("amount-paid-input", data.amountPaid);
+    setValue("discount-input", data.discount);
+    setValue("tax-input", data.tax);
+    setValue("additional-infomation", data.additionalInfo);
+
+    if (data.logo && data.logo !== "placeholder.svg") {
+      document.getElementById("logo").src = data.logo;
+    }
+
+    if (data.items && data.items.length > 0) {
+      const tbody = document.querySelector("#invoice-table tbody");
+      tbody.innerHTML = ""; // Clear default row
+
+      data.items.forEach((item) => {
+        document.getElementById("add-item").click(); // Trigger row creation
+        const lastRow = tbody.lastElementChild;
+        lastRow.querySelector(".description").value = item.description;
+        lastRow.querySelector(".quantity").value = item.quantity;
+        lastRow.querySelector(".unit-price").value = item.unitPrice;
+
+        // Trigger inputs to calculate totals
+        lastRow
+          .querySelector(".unit-price")
+          .dispatchEvent(new Event("input", { bubbles: true }));
+        lastRow
+          .querySelector(".description")
+          .dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    }
+  }
+}
+
+// Add Item Row
 document.getElementById("add-item").addEventListener("click", function () {
   const table = document
     .getElementById("invoice-table")
     .getElementsByTagName("tbody")[0];
   const row = table.insertRow();
   row.innerHTML = `
-                  <td><input type="text" placeholder="Item Description" class="description"></td>
-                  <td><input type="number" value="1" class="quantity"></td>
-                  <td><input type="number" value="0" class="unit-price"></td>
-                  <td class="total">LKR 0.00</td>
-                  <td><button class="remove-item">Remove</button></td>
-              `;
+      <td>
+        <input type="text" placeholder="Item Description" class="description input-field">
+        <span class="description-display print-text"></span>
+      </td>
+      <td>
+        <input type="number" value="1" class="quantity input-field">
+        <span class="quantity-display print-text">1</span>
+      </td>
+      <td>
+        <input type="number" value="0" class="unit-price input-field">
+        <span class="unit-price-display print-text">0</span>
+      </td>
+      <td class="total" data-value="0">LKR 0.00</td>
+      <td class="remove-col no-print"><button class="remove-item">Remove</button></td>
+  `;
 
-  // Add event listener to the new remove button
   row.querySelector(".remove-item").addEventListener("click", function () {
     row.remove();
     updateTotal();
+    saveToLocalStorage(); // Auto-save on remove
   });
+  saveToLocalStorage(); // Auto-save on add
 });
 
+// Live Sync inputs to their respective spans & calculate totals
 document
   .getElementById("invoice-table")
   .addEventListener("input", function (e) {
+    const row = e.target.closest("tr");
+
+    if (e.target.classList.contains("description")) {
+      row.querySelector(".description-display").innerText = e.target.value;
+    }
+
     if (
       e.target.classList.contains("quantity") ||
       e.target.classList.contains("unit-price")
     ) {
-      updateRowTotal(e.target.parentElement.parentElement);
+      if (e.target.classList.contains("quantity"))
+        row.querySelector(".quantity-display").innerText = e.target.value;
+      if (e.target.classList.contains("unit-price"))
+        row.querySelector(".unit-price-display").innerText = e.target.value;
+
+      updateRowTotal(row);
       updateTotal();
     }
   });
 
 function updateRowTotal(row) {
-  const quantity = row.querySelector(".quantity").value;
-  const unitPrice = row.querySelector(".unit-price").value;
-  const total = (quantity * unitPrice).toFixed(2);
-  row.querySelector(".total").innerText = `LKR ${Number(
-    total
-  ).toLocaleString()}`;
+  const quantity = parseFloat(row.querySelector(".quantity").value) || 0;
+  const unitPrice = parseFloat(row.querySelector(".unit-price").value) || 0;
+  const total = quantity * unitPrice;
+
+  const totalCell = row.querySelector(".total");
+  totalCell.setAttribute("data-value", total); // Store raw value
+  totalCell.innerText = `LKR ${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function updateTotal() {
   const rows = document.querySelectorAll("#invoice-table tbody tr");
   let subtotal = 0;
+
   rows.forEach((row) => {
-    const rowTotal = parseFloat(
-      row
-        .querySelector(".total")
-        .innerText.replace("LKR ", "")
-        .replace(/,/g, "")
-    );
+    const rowTotal =
+      parseFloat(row.querySelector(".total").getAttribute("data-value")) || 0;
     subtotal += rowTotal;
   });
 
@@ -64,24 +170,21 @@ function updateTotal() {
   const total = subtotal - discount + tax;
   const balanceDue = total - amountPaid;
 
-  document.getElementById("subtotal").innerText = Number(
-    subtotal.toFixed(2)
-  ).toLocaleString();
-  document.getElementById("discount").innerText = Number(
-    discount.toFixed(2)
-  ).toLocaleString();
-  document.getElementById("tax").innerText = Number(
-    tax.toFixed(2)
-  ).toLocaleString();
-  document.getElementById("invoice-total").innerText = Number(
-    total.toFixed(2)
-  ).toLocaleString();
-  document.getElementById("balance-due").innerText = Number(
-    balanceDue.toFixed(2)
-  ).toLocaleString();
-  document.getElementById("amount-paid").innerText = Number(
-    amountPaid.toFixed(2)
-  ).toLocaleString();
+  const setTotalUI = (id, value) => {
+    const el = document.getElementById(id);
+    el.setAttribute("data-value", value);
+    el.innerText = value.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  };
+
+  setTotalUI("subtotal", subtotal);
+  setTotalUI("discount", discount);
+  setTotalUI("tax", tax);
+  setTotalUI("invoice-total", total);
+  setTotalUI("balance-due", balanceDue);
+  setTotalUI("amount-paid", amountPaid);
 }
 
 document
@@ -90,53 +193,37 @@ document
     const invoiceNumberDisplay = document.getElementById("hash-number");
     if (invoiceNumberDisplay) {
       invoiceNumberDisplay.innerText = "# " + this.value;
-    } else {
-      const invoiceHeader = document.querySelector(".invoice-header");
-      const invoiceNumberElement = document.createElement("h2");
-      invoiceNumberElement.id = "hash-number";
-      invoiceNumberElement.innerText = this.value;
-      invoiceHeader.appendChild(invoiceNumberElement);
     }
   });
 
+// Sync top level inputs to their display elements
 const inputElements = document.querySelectorAll(
-  ".invoice-inputs input, .invoice-inputs textarea"
+  ".invoice-inputs input:not([type='file']):not(#amount-paid-input):not(#discount-input):not(#tax-input), .invoice-inputs textarea",
 );
 
 inputElements.forEach((input) => {
   input.addEventListener("input", function () {
     const displayElement = document.getElementById(input.id + "-display");
     if (displayElement) {
-      displayElement.innerText = input.value;
+      if (input.type === "date") {
+        displayElement.innerText = formatDateString(input.value);
+      } else {
+        displayElement.innerText = input.value;
+      }
     }
-    if (input.id === "logo-upload") {
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        document.getElementById("logo").src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-    updateTotal();
   });
+});
 
-  input.addEventListener("focus", function () {
-    if (input.placeholder === "Your Company Name") {
-      input.placeholder = "";
-    }
-    if (input.placeholder === "Company Address") {
-      input.placeholder = "";
-    }
-  });
-
-  input.addEventListener("blur", function () {
-    if (input.value === "" && input.id === "company-name") {
-      input.placeholder = "Company Name";
-    }
-    if (input.value === "" && input.id === "company-address") {
-      input.placeholder = "Company Address";
-    }
-  });
+document.getElementById("logo-upload").addEventListener("change", function (e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      document.getElementById("logo").src = event.target.result;
+      saveToLocalStorage(); // Save logo
+    };
+    reader.readAsDataURL(file);
+  }
 });
 
 const monthNames = [
@@ -155,6 +242,7 @@ const monthNames = [
 ];
 
 function formatDateString(dateString) {
+  if (!dateString) return "";
   const date = new Date(dateString);
   const day = date.getDate();
   const month = monthNames[date.getMonth()];
@@ -162,19 +250,8 @@ function formatDateString(dateString) {
   return `${month}-${day}-${year}`;
 }
 
-function updateDateDisplay(inputId, displayId) {
-  const input = document.getElementById(inputId);
-  input.addEventListener("change", function () {
-    const formattedDate = formatDateString(input.value);
-    input.setAttribute("data-formatted-date", formattedDate);
-    document.getElementById(displayId).textContent = formattedDate;
-  });
-}
-
-updateDateDisplay("date", "date-display");
-updateDateDisplay("due-date", "due-date-display");
-
-document.getElementById("bold-text").addEventListener("click", function () {
+// Text formatting buttons
+const formatText = (tag) => {
   const textarea = document.getElementById("additional-infomation");
   const start = textarea.selectionStart;
   const end = textarea.selectionEnd;
@@ -184,188 +261,142 @@ document.getElementById("bold-text").addEventListener("click", function () {
     const beforeText = textarea.value.substring(0, start);
     const afterText = textarea.value.substring(end);
 
-    if (selectedText.startsWith("<b>") && selectedText.endsWith("</b>")) {
-      const unboldedText = selectedText.slice(3, -4);
-      textarea.value = beforeText + unboldedText + afterText;
+    if (
+      selectedText.startsWith(`<${tag}>`) &&
+      selectedText.endsWith(`</${tag}>`)
+    ) {
+      const unformattedText = selectedText.slice(
+        tag.length + 2,
+        -(tag.length + 3),
+      );
+      textarea.value = beforeText + unformattedText + afterText;
     } else {
-      textarea.value = beforeText + "<b>" + selectedText + "</b>" + afterText;
+      textarea.value =
+        beforeText + `<${tag}>` + selectedText + `</${tag}>` + afterText;
     }
+    document.getElementById("additional-infomation-display").innerHTML =
+      textarea.value.replace(/\n/g, "<br>");
+    saveToLocalStorage(); // Save formatting changes
   }
-});
-
-document.getElementById("italic-text").addEventListener("click", function () {
-  const textarea = document.getElementById("additional-infomation");
-  const start = textarea.selectionStart;
-  const end = textarea.selectionEnd;
-
-  if (start !== end) {
-    const selectedText = textarea.value.substring(start, end);
-    const beforeText = textarea.value.substring(0, start);
-    const afterText = textarea.value.substring(end);
-
-    if (selectedText.startsWith("<i>") && selectedText.endsWith("</i>")) {
-      const unboldedText = selectedText.slice(3, -4);
-      textarea.value = beforeText + unboldedText + afterText;
-    } else {
-      textarea.value = beforeText + "<i>" + selectedText + "</i>" + afterText;
-    }
-  }
-});
+};
 
 document
+  .getElementById("bold-text")
+  .addEventListener("click", () => formatText("b"));
+document
+  .getElementById("italic-text")
+  .addEventListener("click", () => formatText("i"));
+document
   .getElementById("Underline-text")
-  .addEventListener("click", function () {
-    const textarea = document.getElementById("additional-infomation");
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
+  .addEventListener("click", () => formatText("u"));
 
-    if (start !== end) {
-      const selectedText = textarea.value.substring(start, end);
-      const beforeText = textarea.value.substring(0, start);
-      const afterText = textarea.value.substring(end);
-
-      if (selectedText.startsWith("<u>") && selectedText.endsWith("</u>")) {
-        const unboldedText = selectedText.slice(3, -4);
-        textarea.value = beforeText + unboldedText + afterText;
-      } else {
-        textarea.value = beforeText + "<u>" + selectedText + "</u>" + afterText;
-      }
-    }
+document
+  .getElementById("additional-infomation")
+  .addEventListener("input", function () {
+    document.getElementById("additional-infomation-display").innerHTML =
+      this.value.replace(/\n/g, "<br>");
   });
 
+// UX Fix: Preview Invoice Toggle (Hides inputs safely & Manages Empty States)
 document
   .getElementById("generate-invoice")
   .addEventListener("click", function () {
-    document.getElementById("additional-infomation-display").innerHTML =
+    const invoice = document.getElementById("invoice");
+    invoice.classList.toggle("preview-mode");
+
+    if (invoice.classList.contains("preview-mode")) {
+      this.innerText = "Edit Invoice";
+      if (this.classList.contains("btn-secondary")) {
+        this.classList.replace("btn-secondary", "btn-primary");
+      }
+
+      // Hide empty elements for clean UX
       document
-        .getElementById("additional-infomation")
-        .value.replace(/\n/g, "<br>");
-    const rows = document.querySelectorAll("#invoice-table tbody tr");
-    rows.forEach((row) => {
-      const description = row.querySelector(".description").value;
-      row.querySelector(".description").parentElement.innerText = description;
-      const quantity = row.querySelector(".quantity").value;
-      row.querySelector(".quantity").parentElement.innerText = quantity;
-      const unitPrice = row.querySelector(".unit-price").value;
-      row.querySelector(".unit-price").parentElement.innerText = unitPrice;
-    });
-    updateTotal();
+        .querySelectorAll(".invoice-details p, .invoice-details h2")
+        .forEach((el) => {
+          const span = el.querySelector("span");
+          if (span && span.innerText.trim() === "") {
+            el.style.display = "none";
+            el.classList.add("hidden-in-preview");
+          }
+        });
+    } else {
+      this.innerText = "Preview Invoice";
+      if (this.classList.contains("btn-primary")) {
+        this.classList.replace("btn-primary", "btn-secondary");
+      }
+
+      // Show hidden elements again
+      document.querySelectorAll(".hidden-in-preview").forEach((el) => {
+        el.style.display = "";
+        el.classList.remove("hidden-in-preview");
+      });
+    }
   });
 
+// Print / Download PDF
 document.getElementById("download-pdf").addEventListener("click", function () {
-  const invoiceElement = document.getElementById("invoice");
-
-  // Hide buttons and inputs for PDF generation
-  document
-    .querySelectorAll("input, button, .invoice-inputs")
-    .forEach((element) => {
-      element.style.display = "none";
-    });
-
-  // Hide the "Remove" column for PDF generation
-  document
-    .querySelectorAll(
-      "#invoice-table th:last-child, #invoice-table td:last-child"
-    )
-    .forEach((element) => {
-      element.style.display = "none";
-    });
-
-  // Remove style.css and apply pdf.css
-  const styleLink = document.querySelector('link[href="style.css"]');
-  if (styleLink) {
-    styleLink.remove();
-  }
-
-  const pdfStyleLink = document.createElement("link");
-  pdfStyleLink.rel = "stylesheet";
-  pdfStyleLink.href = "pdf.css";
-  document.head.appendChild(pdfStyleLink);
-
-  // Wait for the CSS to load before generating the PDF
-  pdfStyleLink.onload = () => {
-    html2canvas(invoiceElement, { scale: 2, backgroundColor: "#fff" }).then(
-      (canvas) => {
-        const imgData = canvas.toDataURL("image/png");
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF("p", "mm", "a4");
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-
-        let imgProps = pdf.getImageProperties(imgData);
-        let imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-        let heightLeft = imgHeight;
-        let position = 0;
-
-        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-        heightLeft -= pdfHeight;
-
-        while (heightLeft >= 0) {
-          position = heightLeft - imgHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-          heightLeft -= pdfHeight;
-        }
-
-        pdf.save("invoice.pdf");
-
-        // Show buttons and inputs again
-        document.querySelectorAll("input, button").forEach((element) => {
-          element.style.display = "";
-        });
-
-        // Show the "Remove" column again
-        document
-          .querySelectorAll(
-            "#invoice-table th:last-child, #invoice-table td:last-child"
-          )
-          .forEach((element) => {
-            element.style.display = "";
-          });
-
-        // Remove the pdf.css link and re-apply style.css
-        document.head.removeChild(pdfStyleLink);
-        document.head.appendChild(styleLink);
-      }
-    );
-  };
+  window.print();
 });
 
 // Editable table headers
 const headers = document.querySelectorAll("th.editable");
-
 headers.forEach((header) => {
   header.addEventListener("click", function () {
+    if (document.getElementById("invoice").classList.contains("preview-mode"))
+      return; // Disable edit in preview
+
     const currentText = header.innerText;
     const input = document.createElement("input");
     input.type = "text";
     input.value = currentText;
     input.style.width = "100px";
-    input.addEventListener("blur", function () {
+
+    const saveHeader = () => {
       header.innerText = input.value;
-    });
+    };
+
+    input.addEventListener("blur", saveHeader);
     input.addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        header.innerText = input.value;
-        header.removeChild(input);
-      }
+      if (event.key === "Enter") saveHeader();
     });
+
     header.innerText = "";
     header.appendChild(input);
     input.focus();
   });
 });
 
-// Logo click event to trigger file input
+// Logo click event
 document.getElementById("logo").addEventListener("click", function () {
   document.getElementById("logo-upload").click();
 });
 
-// Remove item functionality
+// Initial remove items binding
 document.querySelectorAll(".remove-item").forEach((button) => {
   button.addEventListener("click", function () {
     button.parentElement.parentElement.remove();
     updateTotal();
+    saveToLocalStorage();
   });
 });
+
+// Trigger save on ANY input change inside the invoice
+document
+  .getElementById("invoice")
+  .addEventListener("input", saveToLocalStorage);
+document
+  .getElementById("invoice")
+  .addEventListener("change", saveToLocalStorage);
+
+// Load data when page loads
+window.addEventListener("DOMContentLoaded", loadFromLocalStorage);
+
+// Real-time calculation for Discount, Tax, and Amount Paid
+document
+  .getElementById("discount-input")
+  .addEventListener("input", updateTotal);
+document.getElementById("tax-input").addEventListener("input", updateTotal);
+document
+  .getElementById("amount-paid-input")
+  .addEventListener("input", updateTotal);

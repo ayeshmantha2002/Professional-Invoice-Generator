@@ -5,7 +5,7 @@
 body {
   font-family: "Poppins", sans-serif;
   margin: 20px 10px;
-  background-color: #fff;
+  background-color: #f4f4f4;
 }
 
 p,
@@ -16,12 +16,12 @@ h3 {
   margin: 0;
 }
 
+/* Base UI Styles */
 .invoice {
   max-width: 1000px;
   margin: 10px auto;
   border: 1px solid #ddd;
-  border-bottom: none;
-  padding: 20px 50px;
+  padding: 40px 50px; /* Added more padding to match image */
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
   position: relative;
@@ -31,23 +31,35 @@ h3 {
 .invoice-header {
   display: flex;
   justify-content: space-between;
-  align-items: start;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-bottom: 40px;
 }
 
 .invoice-title {
   text-align: right;
   text-transform: uppercase;
-  font-size: 40px;
+  font-size: 45px; /* Larger font like in the image */
+  font-weight: 800;
+  letter-spacing: 1px;
   margin: 0;
 }
 
+#hash-number {
+  font-size: 18px;
+  font-weight: normal;
+  float: right;
+  margin-top: 5px;
+}
+
+/* Logo boxed styling exactly like the image */
 #logo {
-  width: 200px;
-  height: auto;
-  border-radius: 5px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.02);
   cursor: pointer;
   margin-bottom: 10px;
 }
@@ -69,151 +81,261 @@ textarea {
   margin: 5px;
   box-sizing: border-box;
   font-family: "Poppins", sans-serif;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* Preserving line breaks for textareas */
+#company-address-display,
+#customer-address-display,
+#additional-infomation-display {
+  white-space: pre-wrap;
+  line-height: 1.8; /* Nice spacing like the image */
+  color: #333;
+  margin-top: 10px;
+}
+
+.invoice-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  width: 100%;
+}
+
+.invoice-details h2 {
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+/* Right side meta block alignment */
+.meta-block p {
+  margin-bottom: 8px;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  margin-top: 20px;
 }
 
 thead th {
-  background-color: #333;
+  background-color: #2b2b2b; /* Dark header like image */
   color: #fff;
+  padding: 12px 10px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 th,
 td {
-  padding: 5px 10px;
-  border: 1px solid #ddd;
+  padding: 12px 10px;
+  border-bottom: 1px solid #eee; /* Light bottom border only */
   text-align: left;
 }
 
 table tbody tr td input[type="text"],
 table tbody tr td input[type="number"] {
   width: 100%;
-  padding: 5px;
+  padding: 8px;
   margin: 0;
-}
-
-table tbody tr td button {
-  margin: 0;
-}
-
-button {
-  padding: 10px 20px;
-  margin-top: 20px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.invoice-details {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  margin-top: 0;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
 }
 
 .summary {
   text-align: right;
   margin-left: auto;
-  margin-top: 20px;
+  margin-top: 30px;
+  width: 300px; /* Fixed width for alignment */
 }
 
-.summary p,
-.invoice-details p {
+.summary p {
   margin: 0;
-  padding: 5px 0;
-}
-
-/* .invoice-details h2 {
-    margin-top: 10px;
-  } */
-
-#additional-infomation {
-  padding: 10px;
-  box-sizing: border-box;
-  margin: 0;
-  width: 100%;
-  height: 100px;
-  resize: vertical;
-  font-family: "Poppins", sans-serif;
-}
-
-#additional-infomation-display {
-  font-size: 16px;
-}
-
-.invoice-number {
+  padding: 8px 0;
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10px;
+  justify-content: space-between;
 }
 
-.invoice-number label {
-  margin-right: 10px;
-  font-weight: bold;
+.summary h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 2px solid #333; /* Bold line before total */
+  margin-top: 10px;
 }
 
-.invoice-number input {
-  padding: 5px;
-  font-size: 16px;
-  width: 200px;
+/* Action Buttons */
+.action-buttons {
+  margin-top: 40px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
 }
 
-#hash-number {
-  position: absolute;
-  right: 52px;
-  font-size: 16px;
-  font-weight: normal;
+.btn-primary,
+button {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 12px 24px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  transition: 0.3s;
+  cursor: pointer;
 }
 
-/* Responsive Styles */
-@media (max-width: 768px) {
-  .invoice-header,
-  .invoice-details,
-  .summary {
-    flex-direction: column;
-    align-items: flex-start;
+.btn-primary:hover,
+button:hover {
+  background-color: #0056b3;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+}
+
+.btn-secondary:hover {
+  background-color: #5a6268;
+}
+
+/* State Classes */
+.print-text {
+  display: none;
+}
+.input-field {
+  display: block;
+}
+
+.preview-mode .no-print {
+  display: none !important;
+}
+.preview-mode .print-text {
+  display: inline-block;
+}
+.preview-mode .input-field {
+  display: none;
+}
+.preview-mode th.remove-col,
+.preview-mode td.remove-col {
+  display: none;
+}
+
+/* =============================================
+   ROCK SOLID PRINT STYLES (Screen Independent)
+============================================= 
+*/
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 20mm; /* Strict A4 margins */
+  }
+
+  body {
+    background-color: #fff;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .invoice {
-    padding: 10px;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* FORCE Desktop Flex Layout (Defeats mobile break points) */
+  .invoice-header,
+  .invoice-details {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+  }
+
+  /* Force table to behave normally on all devices during print */
+  table {
+    display: table !important;
+    width: 100% !important;
+  }
+  thead {
+    display: table-header-group !important;
+  }
+  tbody {
+    display: table-row-group !important;
+  }
+  tr {
+    display: table-row !important;
+  }
+  th,
+  td {
+    display: table-cell !important;
+    border: none !important;
+    border-bottom: 1px solid #eee !important;
+  }
+  td::before {
+    content: none !important;
+  } /* Kill mobile table labels */
+
+  thead th {
+    background-color: #2b2b2b !important;
+    color: #fff !important;
+  }
+
+  .no-print,
+  .action-buttons {
+    display: none !important;
+  }
+
+  .print-text {
+    display: inline-block !important;
+  }
+
+  .input-field {
+    display: none !important;
+  }
+
+  th.remove-col,
+  td.remove-col {
+    display: none !important;
+  }
+}
+
+/* =============================================
+   RESPONSIVE STYLES (Only for Web UI)
+============================================= 
+*/
+@media screen and (max-width: 768px) {
+  .invoice-header,
+  .invoice-details {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   input[type="text"],
   input[type="number"],
   input[type="date"],
-  input[type="file"] {
+  input[type="file"],
+  textarea {
     width: 100%;
-    margin: 5px 0;
-  }
-
-  .invoice-inputs {
-    flex-direction: column;
-  }
-
-  table {
-    font-size: 12px;
   }
 
   .invoice-title {
-    text-align: center;
-    font-size: 30px;
-  }
-
-  #logo {
-    margin: 0 auto 10px;
-  }
-
-  .summary {
     text-align: left;
-    margin-top: 10px;
+    font-size: 30px;
+    margin-top: 15px;
   }
 
-  /* Mobile Optimization for the table */
+  #hash-number {
+    float: none;
+    display: block;
+    margin-top: 5px;
+  }
+
+  /* Mobile Table Layout */
   table,
   thead,
   tbody,
@@ -222,33 +344,29 @@ button {
   tr {
     display: block;
   }
-
   thead tr {
     display: none;
   }
-
   tr {
-    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    overflow: hidden;
   }
-
   td {
     position: relative;
     padding-left: 50%;
     text-align: left;
-    border: none;
     border-bottom: 1px solid #ddd;
   }
-
   td::before {
     content: attr(data-label);
     position: absolute;
     left: 10px;
     width: calc(50% - 20px);
-    padding-right: 10px;
-    white-space: nowrap;
     font-weight: bold;
+    text-transform: capitalize;
   }
-
   td:last-child {
     border-bottom: none;
   }

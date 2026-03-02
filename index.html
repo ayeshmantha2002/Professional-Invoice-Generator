@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -9,18 +9,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-      .invoice {
-        background-color: white;
-      }
-    </style>
   </head>
   <body>
     <div class="invoice" id="invoice">
-      <div class="invoice-number">
-        <!-- <label for="invoice-number-input">Invoice #:</label> -->
+      <div class="invoice-number no-print">
         <input
           type="text"
           id="invoice-number-input"
@@ -34,7 +26,8 @@
           <span id="hash-number"> # </span>
         </h1>
       </div>
-      <div class="invoice-inputs">
+
+      <div class="invoice-inputs no-print">
         <input type="text" id="company-name" placeholder="Company Name" />
         <textarea id="company-address" placeholder="Company Address"></textarea>
         <input
@@ -44,17 +37,17 @@
           style="display: none"
         />
       </div>
-      <div class="invoice-inputs">
+      <div class="invoice-inputs no-print">
         <input type="date" id="date" placeholder="Date" />
         <input type="text" id="payment-terms" placeholder="Payment Terms" />
         <input type="date" id="due-date" placeholder="Due Date" />
         <input type="text" id="customer-name" placeholder="Customer Name" />
         <textarea
-          type="text"
           id="customer-address"
           placeholder="Customer Address"
         ></textarea>
       </div>
+
       <div class="invoice-details">
         <div>
           <h2><span id="company-name-display"></span></h2>
@@ -73,10 +66,13 @@
           <p id="customer-address-display"></p>
         </div>
         <div>
-          <h3>Balance Due: LKR <span id="balance-due">0.00</span></h3>
+          <h3>
+            Balance Due: LKR <span id="balance-due" data-value="0">0.00</span>
+          </h3>
         </div>
       </div>
       <br />
+
       <table id="invoice-table">
         <thead>
           <tr>
@@ -84,7 +80,7 @@
             <th class="editable">Quantity</th>
             <th class="editable">Rate</th>
             <th class="editable">Total</th>
-            <th>Remove</th>
+            <th class="remove-col no-print">Remove</th>
           </tr>
         </thead>
         <tbody>
@@ -93,52 +89,79 @@
               <input
                 type="text"
                 placeholder="Item Description"
-                class="description"
+                class="description input-field"
               />
+              <span class="description-display print-text"></span>
             </td>
-            <td><input type="number" value="1" class="quantity" /></td>
-            <td><input type="number" value="0" class="unit-price" /></td>
-            <td class="total">LKR 0.00</td>
-            <td><button class="remove-item">Remove</button></td>
+            <td>
+              <input type="number" value="1" class="quantity input-field" />
+              <span class="quantity-display print-text">1</span>
+            </td>
+            <td>
+              <input type="number" value="0" class="unit-price input-field" />
+              <span class="unit-price-display print-text">0</span>
+            </td>
+            <td class="total" data-value="0">LKR 0.00</td>
+            <td class="remove-col no-print">
+              <button class="remove-item">Remove</button>
+            </td>
           </tr>
         </tbody>
       </table>
-      <button id="add-item" style="margin-bottom: 20px">Add Item</button>
-      <div class="invoice-inputs">
+
+      <button id="add-item" class="no-print" style="margin-bottom: 20px">
+        Add Item
+      </button>
+
+      <div class="invoice-inputs no-print">
         <input type="number" id="amount-paid-input" placeholder="Amount Paid" />
         <input type="number" id="discount-input" placeholder="Discount (%)" />
         <input type="number" id="tax-input" placeholder="Tax (%)" />
       </div>
       <br /><br />
+
       <div class="invoice-footer">
         <div class="summary">
-          <p>Subtotal: LKR <span id="subtotal">0.00</span></p>
-          <p>Discount: LKR <span id="discount">0.00</span></p>
-          <p>Tax: LKR <span id="tax">0.00"></span></p>
-          <h2>Total: LKR <span id="invoice-total">0.00</span></h2>
-          <p>Amount Paid: LKR <span id="amount-paid">0.00</span></p>
+          <p>Subtotal: LKR <span id="subtotal" data-value="0">0.00</span></p>
+          <p>Discount: LKR <span id="discount" data-value="0">0.00</span></p>
+          <p>Tax: LKR <span id="tax" data-value="0">0.00</span></p>
+          <h2>
+            Total: LKR <span id="invoice-total" data-value="0">0.00</span>
+          </h2>
+          <p>
+            Amount Paid: LKR <span id="amount-paid" data-value="0">0.00</span>
+          </p>
         </div>
       </div>
-      <div class="invoice-inputs" style="width: 100%; display: block">
+
+      <div class="invoice-inputs no-print" style="width: 100%; display: block">
         <div>
-          <label style="font-weight: bold"> Additional Infomation : </label>
+          <label style="font-weight: bold"> Additional Information : </label>
           <br />
           <button id="bold-text">B</button>
           <button id="italic-text">I</button>
           <button id="Underline-text">U</button>
           <textarea
             id="additional-infomation"
-            placeholder="Additional Infomation"
+            placeholder="Additional Information"
           ></textarea>
         </div>
       </div>
-      <h3>Additional Infomation :</h3>
+
+      <h3>Additional Information :</h3>
       <br />
       <div class="invoice-details">
         <div id="additional-infomation-display"></div>
       </div>
-      <button id="generate-invoice">Generate Invoice</button>
-      <button id="download-pdf">Download PDF</button>
+
+      <div class="action-buttons">
+        <button id="generate-invoice" class="btn-secondary">
+          Preview Invoice
+        </button>
+        <button id="download-pdf" class="btn-primary">
+          Print / Download PDF
+        </button>
+      </div>
     </div>
     <script src="script.js"></script>
   </body>
